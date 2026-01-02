@@ -1,0 +1,160 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Cat Kombat</title>
+  <script src="https://telegram.org/js/telegram-web-app.js"></script>
+  <style>
+    body { margin: 0; background: #0a0e17; color: white; font-family: Arial; }
+    h1 { font-size: 40px; text-align: center; margin: 20px; }
+    #balance { font-size: 50px; text-align: center; margin: 10px; text-shadow: 0 0 10px #ff69b4; }
+    #cat { width: 350px; height: 350px; margin: 20px auto; cursor: pointer; transition: 0.2s; border-radius: 50%; box-shadow: 0 0 50px #ff69b4; }
+    #cat:active { transform: scale(0.9); }
+    #tabs { position: fixed; bottom: 0; width: 100%; background: #1e293b; display: flex; justify-content: space-around; padding: 15px 0; z-index: 100; }
+    .tab { text-align: center; color: #94a3b8; font-size: 14px; }
+    .tab.active { color: #ff69b4; }
+    .tab img { width: 30px; height: 30px; }
+    .content { display: none; padding: 20px; padding-bottom: 100px; }
+    .content.active { display: block; }
+    .upgrade-card { background: #1e293b; margin: 15px; padding: 20px; border-radius: 20px; display: flex; align-items: center; box-shadow: 0 0 20px rgba(255,105,180,0.5); }
+    .upgrade-card img { width: 80px; height: 80px; border-radius: 20px; margin-right: 20px; }
+    .upgrade-info { flex: 1; }
+    .upgrade-info h3 { margin: 0; }
+    .upgrade-info p { margin: 5px 0; color: #94a3b8; }
+    .buy-btn { background: #ff69b4; padding: 10px 20px; border-radius: 20px; cursor: pointer; }
+    .particle { position: absolute; font-size: 40px; pointer-events: none; animation: float 1.5s forwards; }
+    @keyframes float { to { transform: translateY(-200px); opacity: 0; } }
+    #leaderboard ol { list-style: none; padding: 0; }
+    #leaderboard li { background: #1e293b; margin: 10px; padding: 15px; border-radius: 20px; }
+  </style>
+</head>
+<body>
+  <h1>🐱 Cat Kombat</h1>
+  <div id="balance">Монеты: 0</div>
+
+  <img id="cat" src="https://thumbs.dreamstime.com/b/cute-cat-gaming-gamepad-funny-pet-having-fun-playing-video-game-watercolor-cartoon-illustration-card-banner-poster-print-321676231.jpg" alt="Котик">
+
+  <div id="mine" class="content active">
+    <div class="upgrade-card">
+      <img src="https://thumbs.dreamstime.com/b/cute-cat-gaming-gamepad-funny-pet-having-fun-playing-video-game-watercolor-cartoon-illustration-card-banner-poster-print-321676231.jpg">
+      <div class="upgrade-info">
+        <h3>Авто-кликер</h3>
+        <p>+10 монет/сек</p>
+        <p>Стоимость: 1000</p>
+      </div>
+      <div class="buy-btn">Купить</div>
+    </div>
+    <div class="upgrade-card">
+      <img src="https://thumbs.dreamstime.com/b/cute-cat-gaming-gamepad-funny-pet-having-fun-playing-video-game-cute-cat-gaming-gamepad-funny-pet-having-fun-playing-321674522.jpg">
+      <div class="upgrade-info">
+        <h3>Удвоитель</h3>
+        <p>x2 монеты за клик</p>
+        <p>Стоимость: 5000</p>
+      </div>
+      <div class="buy-btn">Купить</div>
+    </div>
+    <div class="upgrade-card">
+      <img src="https://img.freepik.com/premium-photo/cute-cat-gaming-playing-space-game-cartoon-vector-icon-illustration-animal-technology-isolated-flat_651412-83636.jpg">
+      <div class="upgrade-info">
+        <h3>VIP буст</h3>
+        <p>x3 всё</p>
+        <p>Стоимость: 10000</p>
+      </div>
+      <div class="buy-btn">Купить</div>
+    </div>
+  </div>
+
+  <div id="friends" class="content">
+    <h2>Пригласи друзей</h2>
+    <p>За каждого друга +5000 монет!</p>
+    <button style="background:#ff69b4;padding:20px;border-radius:30px;">Пригласить</button>
+  </div>
+
+  <div id="earn" class="content">
+    <h2>Магазин донатов</h2>
+    <div class="upgrade-card">
+      <div class="upgrade-info">
+        <h3>50000 монет</h3>
+        <p>99 руб</p>
+      </div>
+      <div class="buy-btn">Купить</div>
+    </div>
+    <div class="upgrade-card">
+      <div class="upgrade-info">
+        <h3>VIP навсегда</h3>
+        <p>x3 всё</p>
+        <p>199 руб</p>
+      </div>
+      <div class="buy-btn">Купить</div>
+    </div>
+    <div class="upgrade-card">
+      <div class="upgrade-info">
+        <h3>Эксклюзивная кошка</h3>
+        <p>Новая редкая порода</p>
+        <p>299 руб</p>
+      </div>
+      <div class="buy-btn">Купить</div>
+    </div>
+  </div>
+
+  <div id="airdrop" class="content">
+    <h2>🏆 Лидерборд</h2>
+    <ol id="leaderboard">
+      <li>Ты - 0 монет</li>
+      <li>Игрок2 - 1 000 000 монет</li>
+      <li>Игрок3 - 800 000 монет</li>
+      <li>Игрок4 - 600 000 монет</li>
+      <li>Игрок5 - 400 000 монет</li>
+    </ol>
+  </div>
+
+  <div id="tabs">
+    <div class="tab active" onclick="showTab('mine')">
+      <div>Mine</div>
+    </div>
+    <div class="tab" onclick="showTab('friends')">
+      <div>Friends</div>
+    </div>
+    <div class="tab" onclick="showTab('earn')">
+      <div>Earn</div>
+    </div>
+    <div class="tab" onclick="showTab('airdrop')">
+      <div>Airdrop</div>
+    </div>
+  </div>
+
+  <script>
+    Telegram.WebApp.ready();
+    Telegram.WebApp.expand();
+
+    let coins = 0;
+
+    const cat = document.getElementById('cat');
+    const balance = document.getElementById('balance');
+
+    cat.addEventListener('click', (e) => {
+      coins += 1;
+      balance.textContent = 'Монеты: ' + coins;
+      createParticle(e.pageX, e.pageY);
+    });
+
+    function createParticle(x, y) {
+      const p = document.createElement('div');
+      p.className = 'particle';
+      p.textContent = '+1';
+      p.style.left = x + 'px';
+      p.style.top = y + 'px';
+      document.body.appendChild(p);
+      setTimeout(() => p.remove(), 1500);
+    }
+
+    function showTab(tabId) {
+      document.querySelectorAll('.content').forEach(c => c.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      document.querySelectorAll('.tab').forEach(t => t.classList.remove('active'));
+      event.currentTarget.classList.add('active');
+    }
+  </script>
+</body>
+</html>
